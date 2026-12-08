@@ -1,6 +1,16 @@
 name: GTC TechAPI Inventory
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/discoveries/discover_techapi.py"
+      - ".github/workflows/techapi-inventory.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/discoveries/discover_techapi.py"
+      - ".github/workflows/techapi-inventory.yml"
   schedule:
     - cron: "37 5 * * 1"
   workflow_dispatch:
@@ -14,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gtc-techapi-inventory
+  group: gtc-techapi-inventory-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,9 +38,9 @@ jobs:
           python-version: "3.12"
       - name: Discover upstream dataset paths
         env:
-          GITHUB_TOKEN: \${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          LIMIT: ${{ github.event.inputs.limit || '0' }}
         run: |
-          LIMIT="\${{ github.event.inputs.limit || '0' }}"
           python tools/discoveries/discover_techapi.py --categories smartphone,tablet,watch,pda,laptop,monitor,soc,cpu,gpu --limit "$LIMIT"
       - name: Upload candidate inventory
         uses: actions/upload-artifact@v4
