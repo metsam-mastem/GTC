@@ -28,9 +28,9 @@ jobs:
           python-version: "3.12"
       - name: Discover upstream dataset paths
         env:
-          GITHUB_TOKEN: \${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          LIMIT: ${{ github.event.inputs.limit || '0' }}
         run: |
-          LIMIT="\${{ github.event.inputs.limit || '0' }}"
           python tools/discoveries/discover_techapi.py --categories smartphone,tablet,watch,pda,laptop,monitor,soc,cpu,gpu --limit "$LIMIT"
       - name: Upload candidate inventory
         uses: actions/upload-artifact@v4
